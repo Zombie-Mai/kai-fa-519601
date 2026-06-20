@@ -1,3 +1,99 @@
+# Zuul Venturers
+
+武汉理工大学《软件工程实践二》课程项目。在经典文字冒险游戏 *World of Zuul* 的基础上，重构为支持多人在线的图形化探险游戏，超额实现课程全部 9 项功能扩充点并额外新增 7 项核心玩法。
+
+**在线体验**：[GitHub Pages 静态前端](https://wutcst.github.io/kai-fa-519601/)（前端静态部署，后端需本地启动）
+
+## 技术栈
+
+| 端 | 技术 |
+|---|---|
+| 后端 | Python 3.11 · FastAPI 0.115 · SQLAlchemy 2.0 · SQLite (aiosqlite) |
+| 前端 | Vue 3.4 · TypeScript · Vite 5 · Element Plus |
+| 测试 | pytest 8 / pytest-asyncio · Vitest 2 |
+| CI | GitHub Actions（ruff 代码检查 + pytest 全量测试） |
+
+## 游戏功能
+
+- **地图**：10×10 网格，100 个房间，四向连通；约 10% 为随机传送房间
+- **移动**：WASD 键盘 / 方向按钮，每次移动消耗体力；R 键回退，H 键一键回城
+- **背包**：容量上限背包，支持拾取 / 丢弃 / 使用物品；魔法饼干扩容，体力药水回血
+- **得分**：实时 = 背包所有物品价值之和，右侧排行榜 2 秒自动刷新
+- **存档**：多存档管理，保存 / 读取 / 删除，完整记录体力、位置、背包状态
+- **多人**：所有玩家共享同一世界，物品状态全局同步
+
+## 快速启动
+
+### 后端
+
+```bash
+cd backend
+pip install -r requirements.txt
+# 首次运行：初始化数据库并灌入地图数据
+python -c "from app.utils.init_data import init; import asyncio; asyncio.run(init())"
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+后端启动后访问 `http://localhost:8000/docs` 查看交互式接口文档。
+
+> 环境变量参考 `backend/.env.example`，复制为 `.env` 后按需修改。
+
+### 前端
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+默认访问 `http://localhost:5173`，前端代理配置已将 `/api` 请求转发到 `localhost:8000`。
+
+## 运行测试
+
+```bash
+cd backend
+python -m pytest tests/ -v
+```
+
+97 个用例，全部通过，代码覆盖率 95%（3.93 秒完成）。
+
+## 项目结构
+
+```
+kai-fa-519601/
+├── backend/
+│   ├── app/
+│   │   ├── routers/        # 路由层（player / room / backpack / game）
+│   │   ├── services/       # 服务层（业务逻辑）
+│   │   ├── models/         # 数据模型（SQLAlchemy ORM）
+│   │   ├── schemas/        # Pydantic 请求/响应模型
+│   │   └── utils/          # 工具层（历史栈、初始数据）
+│   └── tests/              # 后端单元 + 接口测试
+├── frontend/
+│   └── src/
+│       ├── views/          # Welcome / Archive / Game
+│       ├── components/     # PlayerInfo / GameKeyHints
+│       └── api/            # Axios 请求封装
+├── .github/workflows/      # CI 流水线
+├── REPORT.pdf              # 实训报告
+└── README.md
+```
+
+## 团队成员
+
+| 成员 | 角色 | 主责模块 |
+|---|---|---|
+| 胡晨煊 | 组长 · 后端架构 | 基础架构、房间/移动模块、CI/CD、单元测试 |
+| 麦振威 | 后端开发 | 玩家/背包/存档模块、数据库迁移、分支管理 |
+| 余忠祥 | 前端负责人 | 全部页面开发、API 封装、前后端联调 |
+| 翟鹏杰 | 前端开发 | 组件开发、前端测试、代码评审 |
+
+---
+
+## 开发规划草稿
+
+> 以下为项目开发阶段的规划草稿，保留供参考。
+
 1. **地图系统**：100 个房间，10×10 网格布局，房间之间通过上下左右四个方向连通
 2. **移动系统**：玩家通过 WASD 在房间间移动，每次移动消耗体力值
 3. **传送房间**：约 10% 的房间为传送房间，进入后随机传送到地图任意位置
